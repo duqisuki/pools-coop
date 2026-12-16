@@ -1,107 +1,113 @@
-> **English:** Unofficial online co-op mod for **POOLS** (Steam), flat and VR versions.
-> A BepInEx 6 (IL2CPP) plugin in C# that syncs head and finger-tracked hands at 60 Hz with
-> interpolation, footsteps and water splashes, doors and props, and scripted scare events
-> over Steam P2P networking (plus a UDP transport for local testing). Ships with a one-line
-> installer that downloads BepInEx from the official source and verifies SHA-256; no game
-> files are included. Tested live with a second player, including VR.
->
-> ```powershell
-> powershell -NoProfile -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((irm https://raw.githubusercontent.com/duqisuki/pools-coop/main/install.ps1)))"
-> ```
->
-> Tech: C# · BepInEx 6 / Il2CppInterop · Unity · Steamworks P2P · custom binary protocol · PowerShell. License: [MIT](LICENSE).
+# POOLS Co-op
 
----
+[![CI](https://github.com/duqisuki/pools-coop/actions/workflows/ci.yml/badge.svg)](https://github.com/duqisuki/pools-coop/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/duqisuki/pools-coop)](https://github.com/duqisuki/pools-coop/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20(Flat%20%2B%20VR)-lightgrey.svg)](#install-windows)
 
-# POOLS Co-op (мод для кооператива в POOLS)
+Unofficial online co-op mod for **POOLS** (Steam App `2663530`), supporting both flat-screen and VR builds.
+Built as a **BepInEx 6 (IL2CPP)** plugin in C# over **Steamworks P2P** (plus a standalone UDP transport for local/LAN testing) with a custom binary wire protocol and 246 offline network tests.
 
-Неофициальный мод, который добавляет в игру **POOLS** (Steam, app 2663530) совместную игру с друзьями по Steam: вы видите друг друга
-(настоящие руки игры с пальцами, как в VR), слышите шаги и всплески друг друга, двери и предметы двигаются у обоих, скриптовые
-«страшные моменты» срабатывают у всех. Работает через BepInEx 6 (IL2CPP), в обычной и в VR-версии игры.
-В репозитории **нет файлов игры**: BepInEx скачивается установщиком с официального сайта и проверяется по SHA-256.
+> **Language:** English · [Русская версия (docs/README.ru.md)](docs/README.ru.md)
 
-> **Статус: протестировано вживую, работает отлично.** Мод (версия 0.3.2) проверен в реальной игре с живым вторым игроком,
-> в том числе в VR-версии со шлемом. До этого всё проверялось ботами на двух копиях игры на одном ПК.
-> Журнал разработки и тестов: [docs/NOTES.md](docs/NOTES.md).
+## Status
 
-## Установка (Windows)
+**Version 0.3.2 — live-tested with a second real player, including the VR build with a headset.**
+No game assets or binaries are included in this repository: the installer downloads pinned BepInEx 6 IL2CPP build 793 from the official BepInEx server and verifies SHA-256 checksums for both BepInEx and `PoolsCoop.dll`. See [docs/NOTES.md](docs/NOTES.md) for the engineering and test log, and [CHANGELOG.md](CHANGELOG.md) for release history.
 
-Одной командой PowerShell (игра должна быть закрыта):
+## Install (Windows)
+
+Close **POOLS**, open PowerShell, and run:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((irm https://raw.githubusercontent.com/duqisuki/pools-coop/main/install.ps1)))"
 ```
 
-Или вручную:
+### Manual install
 
-1. Скачайте репозиторий (**Code → Download ZIP**) и распакуйте.
-2. Закройте игру и запустите **`install.bat`**. Он сам найдёт игру в библиотеке Steam и поставит мод в обычную и VR-версию.
-   - Одна версия: `install.bat -Build flat` или `install.bat -Build vr`.
-   - Своя папка: `install.bat -GameDir "D:\Games\Pools"`.
-3. Запустите игру через Steam. **Первый запуск дольше (около минуты).**
+1. Download the latest release or repository (**Code → Download ZIP**) and extract it.
+2. Close POOLS and run **`install.bat`** — it locates POOLS in your Steam libraries and installs into both flat and VR builds automatically.
+   - Single build only: `install.bat -Build flat` or `install.bat -Build vr`
+   - Custom path: `install.bat -GameDir "D:\Games\Pools"`
+3. Launch POOLS through Steam. **The first launch takes ~1 minute** while BepInEx generates IL2CPP interop assemblies.
 
-Удаление: **`uninstall.bat`**. Он убирает ровно то, что поставил (по списку `BepInEx\poolscoop-manifest.txt`); сохранения не трогает.
+### Uninstall
 
-## Как играть вместе
+Run **`uninstall.bat`**. It removes only the files recorded in `BepInEx\poolscoop-manifest.txt` and never touches your save files.
 
-Нужно: оба с модом, друзья в Steam, обе игры открыты.
+## How to Play Together
 
-- **Обычная версия:** в главном меню справа вверху кнопка **CO-OP (F7)** (или клавиши **F7** / **F8**, в игре — в меню паузы).
-- **VR:** в главном VR-меню под кнопками Settings / Exit VR / Quit Game стоит кнопка **CO-OP** — наведите луч контроллера и нажмите
-  курок, панель откроется перед вами. В главе панель сама появляется рядом с экраном паузы (кнопка меню на контроллере).
+Requirements: both players have the same mod version (`0.3.2`), are Steam friends, and have POOLS open.
 
-В панели: **Host a game** (вы хозяин) или **Join <имя друга>** (если друг уже хостит). Потом оба запускают **одну и ту же главу**
-(если главу запустил хост, у друга появится кнопка «Go to the host's chapter»). Кнопка «Go to <имя>» переносит вас к другу.
+- **Flat build:** click **CO-OP (F7)** in the top-right corner of the main menu (or press **F7** / **F8**; also accessible in the pause menu).
+- **VR build:** point your controller ray at the **CO-OP** button below `Settings / Exit VR / Quit Game` in the VR main menu and pull the trigger. Inside a chapter, the panel opens beside the VR pause screen.
+- **Connect:** one player selects **Host a game**; friends see **Join \<friend name\>** in their list automatically via Steam Rich Presence (no IP or port forwarding needed).
+- **Chapters:** start the same chapter, or click **Go to the host's chapter** when the host enters a chapter. **Go to \<name\>** teleports you next to a friend.
 
-Если панель не открывается — пришлите файл `BepInEx\LogOutput.log` из папки игры (в нём должна быть строка `PoolsCoop 0.3.0 loading`).
+If the panel does not open, inspect `BepInEx\LogOutput.log` in the game folder (it should contain `PoolsCoop 0.3.2 loading`) and attach it when [opening a bug report](https://github.com/duqisuki/pools-coop/issues/new?template=bug_report.md).
 
-## Что синхронизируется
+## What Is Synced
 
-- **Игроки:** голова и руки 60 раз в секунду с интерполяцией. Руки — это настоящие модели рук игры (мужские/женские, ваш тон кожи),
-  пальцы сгибаются так же, как у друга (хват, кулак, указательный палец). У игрока без шлема руки висят по бокам, качаются при ходьбе
-  и тянутся вперёд, когда он что-то делает мышью. Над головой — имя.
-- **Вода и шаги:** шаги друга звучат его же звуками поверхности (плитка, вода, ковёр…), в воде — рябь и брызги под ногами;
-  всплески, когда друг прыгает в воду или опускает в неё руки, со звуком; рябь и плеск, когда он ведёт руками по воде или плывёт.
-- **Случайные и страшные звуки — одни на всех:** звуки, которые игра играет в случайный момент в случайном месте, выбирает хост и
-  рассылает (тот же звук в том же месте у всех); звук «за спиной», когда отворачиваешься, и звук от триггера, в который вошёл один
-  игрок, слышат все; случайный бросок «случится ли пугалка в этот раз» при старте главы у всех одинаковый (общее зерно сессии).
-- **Предметы:** двери на петлях и плавающие предметы (владение «кто тронул, тот считает», эпохи, хост упорядочивает захваты);
-  в VR предмет, который вы держите рукой, всегда ваш; любое тело, которое начало двигаться само, захватывается автоматически.
-- **Скриптовые события** (триггеры, «страшные моменты» через `UnityEvent` и методы `Howler`/`Peekaboo`): сработало у одного —
-  проигрывается у всех.
-- **Смена главы:** друг может перейти в главу хоста одной кнопкой.
+- **Players (60 Hz):** interpolated head and hands using the game's own male/female VR hand models, skin tone, and 5-finger bend values per hand. Flat-screen players get animated swinging/reaching hands. Nameplates appear above remote players.
+- **Footsteps & water:** surface-accurate remote footsteps (tile, water, carpet, etc.), water ripples, sprays, and entry/exit/swim hand splashes played through the game's FMOD events.
+- **Shared random & scare audio:** `ScatteredOneShotAudioPlayer`, `OffScreenDetectorAudioPlayer`, `PlayOneSoundTrigger`, and `OnStartRandomEvent` share a host-distributed session seed and audio GUID broadcasts so every player hears the same scares in the same spot.
+- **Shared physics bodies:** hinged doors and floating props (`BuoyancyObject`) using host-ordered epoch ownership, automatic touch/motion claiming, and VR grab priority.
+- **Scripted events & chapter follow:** `UnityEvent` triggers and `Howler`/`Peekaboo` events replay for all players; guests can follow the host into a chapter with one button.
 
-Не синхронизируется: стулья (сидение), лестницы, горки, прогресс и концовки, скрипты, которые двигают мир вокруг одного игрока.
-Мод не пишет в ваши сохранения.
+**Not yet synced:** sitting on chairs, ladders, water slides, chapter completion/endings, and player-local world-shift scripts. The mod never modifies your save files.
 
-## Важно знать
+## Important Notes
 
-- Мод меняет папку установки игры. «Проверка целостности файлов» в Steam может его удалить; антивирус иногда ругается на
-  `winhttp.dll` (это загрузчик BepInEx).
-- Играет только с вашими друзьями в Steam; чужие не пройдут (список допущенных ведёт хост по статусу Steam).
-- В игре нет античита; мод его не обходит и ничего не делает в чужих играх.
-- У обоих игроков должна быть одна версия мода (0.3.2): старые версии видят друга, но без пальцев, шагов, всплесков и общих звуков.
+- The installer writes into the game directory. Steam's *Verify integrity of game files* may remove it, and some antivirus tools flag `winhttp.dll` (the standard BepInEx Doorstop loader).
+- Only your Steam friends can connect: the host maintains a strict Steam ID allowlist based on Steam Rich Presence.
+- POOLS has no anti-cheat; this mod does not bypass any anti-cheat or touch other games.
 
-## Сборка из исходников
+## Architecture
 
-Нужны .NET SDK 8 и игра с установленным BepInEx, запущенная один раз (создаёт `BepInEx\interop`):
+```text
+src/PoolsCoop/
+  Net/                 Pure .NET 8 networking layer (zero Unity dependencies)
+    Wire.cs            Custom binary protocol (magic, version, 14 message types, bounds checks)
+    CoopSession.cs     Star-topology host/guest session, relay, epoch body ownership, rate limits
+    PoseBuffer.cs      Adaptive jitter-compensated snapshot interpolation & extrapolation
+    CoopLobby.cs       Steam Rich Presence discovery & allowlist management
+    SteamTransport.cs  Steamworks P2P transport over ITransport
+    UdpTransport.cs    Non-blocking UDP transport for local/LAN testing
+  Core/BotPose.cs      Deterministic synthetic trajectories for automated testing
+  *.cs                 Unity / BepInEx 6 IL2CPP plugin, Harmony patches, VR & flat UI panels
+tests/PoolsCoop.Tests/ Pure .NET 8 console harness (25 suites, 246 checks, 30k-packet fuzzer)
+dist/                  Prebuilt PoolsCoop.dll and its SHA-256 checksum
+docs/                  Engineering notes (NOTES.md) and Russian README (README.ru.md)
+```
+
+## Build & Test from Source
+
+### Run the offline network test suite (Windows, Linux, or macOS)
+
+No game installation or NuGet packages required — only **.NET 8 SDK**:
+
+```bash
+dotnet run --project tests/PoolsCoop.Tests -c Release
+```
+
+Runs 25 test suites (246 checks) covering wire serialization, truncation, 30% packet loss + 20% duplicates + 250 ms jitter, epoch convergence, impersonation checks, 30,000 fuzzed packets, real loopback UDP sockets, and fake-Steam P2P/lobby flows.
+
+### Build `PoolsCoop.dll` (Windows)
+
+Requires **.NET 8 SDK** and a POOLS install with BepInEx run once (to generate `BepInEx\interop`):
 
 ```powershell
 dotnet build src\PoolsCoop\PoolsCoop.csproj -c Release -p:GameDir="C:\...\steamapps\common\Pools" -o out
 ```
 
-Обычная и VR-версия игры отличаются в нескольких членах классов; плагин собирается против VR-версии и должен компилироваться
-и против обычной (`-p:GameDir=...` с папкой обычной версии), иначе в ней будет `MissingMethodException`.
+Flat and VR builds differ in several Unity/game members; verify that changes compile against **both** the VR (`POOLSVR`) and flat `GameDir` paths to avoid runtime `MissingMethodException`. After building, copy `out\PoolsCoop.dll` to `dist\` and update `dist\PoolsCoop.dll.sha256`.
 
-Тесты сетевого слоя (без игры, 246 проверок): `dotnet run --project tests\PoolsCoop.Tests -c Release`.
-После сборки скопируйте `out\PoolsCoop.dll` в `dist\` и обновите `dist\PoolsCoop.dll.sha256`.
+## Contributing & Security
 
-## English
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+- Report security issues privately as described in [SECURITY.md](SECURITY.md).
+- Check the [pinned roadmap issue](https://github.com/duqisuki/pools-coop/issues) for upcoming milestones and [`good first issue`](https://github.com/duqisuki/pools-coop/labels/good%20first%20issue) tasks.
 
-Unofficial co-op mod for POOLS (Steam), flat and VR builds. Install with the PowerShell one-liner above or `install.bat` (finds the game,
-downloads the pinned BepInEx 6 IL2CPP build with a SHA-256 check, copies it plus `PoolsCoop.dll` next to `POOLS.exe`). In the flat main
-menu press the **CO-OP (F7)** button (or F7/F8); in VR point at the **CO-OP** button under the side buttons of the VR main menu, or open the
-pause menu in a chapter. *Host a game* or *Join a friend*; both players need the mod, must be Steam friends and start the same chapter.
-Friends appear with the game's own VR hands (finger bending synced), their footsteps and splashes play at their position, doors and
-floating objects are shared. Tested live with a second real player, including the VR build with a headset: everything works great
-(version 0.3.2); earlier tests used bots on two game copies. No game files are included. MIT licence for the mod code; BepInEx is downloaded separately under its own licence.
+## License
+
+Mod source code is licensed under the [MIT License](LICENSE). BepInEx 6 is downloaded separately at install time under its own license.
