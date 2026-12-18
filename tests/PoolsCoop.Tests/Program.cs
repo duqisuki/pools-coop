@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading;
@@ -38,6 +39,7 @@ namespace PoolsCoop.Tests
         {
             Test("wire: pose round trip is bit exact, bad input is rejected", WireRoundTrip);
             Test("wire: every truncated prefix is rejected without throwing out of TryOpen", WireTruncation);
+            Test("wire: long multi-byte names are cut at a character boundary, never inside one", WireUtf8Truncation);
             Test("pose buffer: accurate, smooth and fresh under jitter, loss, duplicates and a sender stall", PoseBufferQuality);
             Test("handshake: client joins, ids and names are known on both sides", Handshake);
             Test("poses: both directions plus relay through the host, ids never mixed up", PosesAndRelay);
@@ -190,6 +192,51 @@ namespace PoolsCoop.Tests
             Check(Wire.TryOpen(state, state.Length, out type, out r) && type == MsgType.State, "state opens");
             Check(r.Str() == "MainMenu_VR" && r.U16() == 7 && r.U8() == 2, "state header");
             Check(r.U8() == 0 && r.Str() == "Анна", "non-ascii name survives");
+        }
+
+        private static void WireUtf8Truncation()
+        {
+            // Names longer than Wire.MaxName bytes, where a cut at exactly MaxName bytes lands inside a character:
+            // 2-byte Cyrillic, 3-byte CJK and 4-byte emoji, plus names that fit exactly or are plain ASCII.
+            string[] names =
+            {
+                "A" + new string('Ж', 20),              // byte 24 is the second byte of a Cyrillic letter
+                "ab" + string.Concat(Enumerable.Repeat("中", 10)), // byte 24 is inside a CJK character
+                "ab" + string.Concat(Enumerable.Repeat("😀", 6)),  // byte 24 is inside an emoji (surrogate pair)
+                "a" + string.Concat(Enumerable.Repeat("😀", 6)),   // byte 24 is inside an emoji, at a different offset
+                new string('Ж', 12),                    // exactly 24 bytes: nothing to cut
+                "abcdefghijklmnopqrstuvwxyz0123",       // ASCII is cut at exactly 24 bytes, as before
+            };
+            var strict = new System.Text.UTF8Encoding(false, true);
+            foreach (string name in names)
+            {
+                byte[] hello = Wire.EncodeHello(name);
+                Check(Wire.TryOpen(hello, hello.Length, out MsgType type, out PacketReader r) && type == MsgType.Hello, "hello opens: " + name);
+                int n = r.U8();
+                byte[] payload = new byte[n];
+                Array.Copy(hello, hello.Length - n, payload, 0, n);
+                string decoded = null;
+                try { decoded = strict.GetString(payload); } catch (System.Text.DecoderFallbackException) { }
+
+                Check(decoded != null, "truncated name is valid UTF-8: " + name);
+                Check(n <= Wire.MaxName, "truncated name fits MaxName: " + name);
+                Check(decoded != null && name.StartsWith(decoded, StringComparison.Ordinal), "truncated name is a prefix: " + name);
+                Check(decoded == LongestUtf8Prefix(name, Wire.MaxName), "as many whole characters as fit are kept: " + name);
+            }
+        }
+
+        // Reference: whole Unicode scalar values, added one at a time while the UTF-8 length stays within max.
+        private static string LongestUtf8Prefix(string s, int max)
+        {
+            var sb = new System.Text.StringBuilder();
+            int bytes = 0;
+            foreach (System.Text.Rune rune in s.EnumerateRunes())
+            {
+                if (bytes + rune.Utf8SequenceLength > max) break;
+                bytes += rune.Utf8SequenceLength;
+                sb.Append(rune.ToString());
+            }
+            return sb.ToString();
         }
 
         private struct BufStats

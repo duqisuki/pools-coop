@@ -104,6 +104,9 @@ namespace PoolsCoop.Net
         {
             byte[] b = Encoding.UTF8.GetBytes(s ?? "");
             int n = Math.Min(b.Length, Math.Min(255, maxBytes));
+            // Don't cut a multi-byte character in half: if the first byte left out is a continuation byte
+            // (10xxxxxx), move the cut back to the start of that character.
+            while (n > 0 && n < b.Length && (b[n] & 0xC0) == 0x80) n--;
             Need(1 + n);
             _buf[_pos++] = (byte)n;
             Buffer.BlockCopy(b, 0, _buf, _pos, n);
