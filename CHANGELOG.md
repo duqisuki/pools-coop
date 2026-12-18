@@ -3,6 +3,11 @@
 All notable changes to **POOLS Co-op** are documented in this file.
 Detailed engineering measurements and test logs live in [docs/NOTES.md](docs/NOTES.md).
 
+## [Unreleased]
+
+### Fixed
+- Player names longer than 24 bytes in UTF-8 (for example Cyrillic, CJK or emoji) are now cut at a character boundary instead of inside a character, so other players no longer see a `�` at the end of the name.
+
 ## [0.3.2] - 2026-11-10
 
 ### Fixed
